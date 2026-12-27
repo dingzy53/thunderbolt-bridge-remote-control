@@ -1,8 +1,8 @@
 [English](README.md) | 简体中文
 
-# 用雷雳网桥远程控制另一台电脑
+# 用雷电网桥远程控制另一台电脑
 
-用一根雷雳（Thunderbolt，也常叫“雷电”）线直连两台电脑，再通过 [Sunshine](https://github.com/LizardByte/Sunshine)（被控端）和 [Moonlight](https://github.com/moonlight-stream/moonlight-qt)（控制端）进行远程控制。这根线相当于一条专用网络，远程桌面不再受 Wi-Fi 影响。
+用一根雷电（Thunderbolt）线直连两台电脑，再通过 [Sunshine](https://github.com/LizardByte/Sunshine)（被控端）和 [Moonlight](https://github.com/moonlight-stream/moonlight-qt)（控制端）进行远程控制。这根线相当于一条专用网络，远程桌面不再受 Wi-Fi 影响。
 
 **已测试的组合：macOS 作被控端，Linux 作控制端。** 我的 MacBook 屏幕坏了，所以用 Fedora 笔记本来控制它，主要是日常桌面操作，不是玩游戏。其他组合也许可行，但我没有试过。
 
@@ -21,8 +21,8 @@
 
 ### macOS
 
-1. 接好雷雳线。
-2. 打开**系统设置 → 网络 → 雷雳网桥 → 详细信息**。
+1. 接好雷电线。
+2. 打开**系统设置 → 网络 → 雷雳网桥 → 详细信息**（macOS 中文界面把“雷电”写作“雷雳”）。
 3. 在 **TCP/IP** 中，把**配置 IPv4** 设为**手动**，IP 地址填 `10.0.0.1`，子网掩码填 `255.255.0.0`，路由器留空。
 4. 可选：在**硬件**中改为手动配置，把 MTU 自定义为 `9000`。两台机器的 MTU 要一致。
 
@@ -168,7 +168,7 @@ Moonlight 启动两秒后，自动发现（mDNS）把 `10.0.0.1` 换成了 Mac �
 
 ## 实际效果
 
-| | Wi-Fi | 雷雳网桥 |
+| | Wi-Fi | 雷电网桥 |
 | --- | --- | --- |
 | 平均网络延迟 | 7 ms | 1 ms |
 | 因网络抖动丢弃的帧 | 1.49% | 0.17% |
