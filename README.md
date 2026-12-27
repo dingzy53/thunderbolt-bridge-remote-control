@@ -1,0 +1,188 @@
+English | [简体中文](README.zh-CN.md)
+
+# Remote control over a Thunderbolt bridge
+
+Connect two computers with one Thunderbolt cable, then use one from the other with [Sunshine](https://github.com/LizardByte/Sunshine) (host) and [Moonlight](https://github.com/moonlight-stream/moonlight-qt) (client). The cable acts as a private network link, so the remote desktop does not depend on your Wi-Fi.
+
+**Tested with a macOS host and a Linux client.** I use it to control a MacBook with a broken screen from my Fedora laptop, for desktop work rather than gaming. Other combinations may work, but I have not tried them.
+
+| | Host (controlled) | Client (in front of you) |
+| --- | --- | --- |
+| Machine | MacBook Pro 13", M1, 8 GB | Lenovo ThinkBook 14 G4 IAP, i5-1240P, Iris Xe |
+| OS | macOS Sonoma 14.8 | Fedora 44, KDE Plasma, Wayland |
+| Software | Sunshine 2026.914.233613 | Moonlight 6.2.0 (Flatpak) |
+| Bridge address | `10.0.0.1` | `10.0.0.2` |
+
+Cable: Lenovo Thunderbolt 4 Cable, 0.8 m (part number 4X91K16968).
+
+## 1. Set up the bridge
+
+These examples use `10.0.0.0/16`. If your home or office network already uses `10.0.x.x`, choose another private range for both machines.
+
+### macOS
+
+1. Connect the cable.
+2. Open **System Settings → Network → Thunderbolt Bridge → Details**.
+3. Under **TCP/IP**, set **Configure IPv4** to **Manually**, IP address `10.0.0.1`, subnet mask `255.255.0.0`. Leave the router empty.
+4. Optional: under **Hardware**, configure manually and set a custom MTU of `9000`. Use the same MTU on both machines.
+
+### Linux (NetworkManager)
+
+The `thunderbolt0` interface appears only while the other machine is connected. Check that it is there:
+
+```bash
+nmcli device status
+```
+
+Create a connection for it:
+
+```bash
+nmcli connection add type ethernet con-name thunderbolt0 ifname thunderbolt0 \
+  ipv4.method manual ipv4.addresses 10.0.0.2/16 ipv4.never-default yes \
+  802-3-ethernet.mtu 9000
+nmcli connection up thunderbolt0
+```
+
+If you left the Mac's MTU at the default, omit `802-3-ethernet.mtu 9000`.
+
+My Fedora machine also has the interface in firewalld's `trusted` zone:
+
+```bash
+sudo firewall-cmd --zone=trusted --add-interface=thunderbolt0 --permanent
+sudo firewall-cmd --reload
+```
+
+This lets the Mac reach **every** port on the Linux machine. It is convenient for SSH and file transfer in both directions, but I have not tested whether Moonlight needs it. Try without it first.
+
+### Check the link
+
+```bash
+ip route get 10.0.0.1                # should say "dev thunderbolt0"
+ping -c 5 10.0.0.1                   # 1 ms or less here
+ping -c 3 -M do -s 8972 10.0.0.1     # only if you set MTU 9000 on both sides
+```
+
+## 2. Set up Sunshine on the Mac
+
+You need a working way to see and control the Mac for this part.
+
+1. Install the DMG from the [Sunshine releases](https://github.com/LizardByte/Sunshine/releases/latest) and drag `Sunshine.app` into Applications.
+2. Start it **as an app**, not by running its binary in a shell ([why](#mouse-moves-but-clicks-do-nothing)):
+
+   ```bash
+   open -a /Applications/Sunshine.app
+   ```
+
+3. In **System Settings → Privacy & Security**, allow Sunshine under **Screen Recording** (picture) and **Accessibility** (mouse and keyboard). Sunshine may also ask for the microphone, which it uses for audio. Restart it afterwards.
+4. Open `https://localhost:47990`, accept the certificate warning and create a username and password.
+5. Add this to `~/.config/sunshine/sunshine.conf`, then restart Sunshine:
+
+   ```ini
+   bind_address = 10.0.0.1
+   address_family = ipv4
+   upnp = disabled
+   ```
+
+`bind_address` makes Sunshine listen only on the bridge address, not on Wi-Fi. It chooses the interface; it is not a list of allowed clients. The web UI moves too: from now on it is at `https://10.0.0.1:47990`, not `localhost`.
+
+To stop the Mac from sleeping while on its charger:
+
+```bash
+sudo pmset -c sleep 0
+sudo pmset -c displaysleep 0
+sudo pmset -c disksleep 0
+sudo pmset -c tcpkeepalive 1
+```
+
+## 3. Set up Moonlight on Linux
+
+```bash
+flatpak install flathub com.moonlight_stream.Moonlight
+flatpak run com.moonlight_stream.Moonlight
+```
+
+1. In the settings, turn off **Automatically find PCs on the local network** ([why](#the-stream-silently-uses-wi-fi)).
+2. Add the PC manually as `10.0.0.1`.
+3. Moonlight shows a PIN. Open `https://10.0.0.1:47990` in a browser, sign in, and enter it on the **PIN** page.
+4. Start the desktop stream.
+
+The settings I use:
+
+| Setting | Value |
+| --- | --- |
+| Resolution | 2560x1600 (the Mac panel's native size) |
+| Frame rate | 60 FPS |
+| Bitrate | 150 Mbps |
+| Codec | Automatic (picks HEVC) |
+| V-Sync, frame pacing | Off |
+| Optimize mouse for remote desktop instead of games | On |
+| Display mode | Borderless windowed |
+
+Useful shortcuts: `Ctrl+Alt+Shift+S` shows statistics, `Ctrl+Alt+Shift+Z` releases or captures the mouse and keyboard, and `Ctrl+Alt+Shift+Q` quits.
+
+If the Super key does not reach the Mac as Command, try Moonlight's **Capture system keyboard shortcuts**, or add `key_rightalt_to_key_win = enabled` to `sunshine.conf` to use **right Alt** instead. Both come from the software's own options; I have not tested them for this guide.
+
+## 4. Confirm that the stream uses the bridge
+
+A successful `ping` does not prove this. My ping was 1 ms while the video was going over Wi-Fi.
+
+During a stream, run this twice and check that the RX byte count climbs quickly:
+
+```bash
+ip -s link show thunderbolt0
+```
+
+Moonlight's log also shows the address it connects to, and prints statistics when the session ends:
+
+```bash
+flatpak run com.moonlight_stream.Moonlight > moonlight.log 2>&1
+```
+
+## Troubleshooting
+
+### The stream silently uses Wi-Fi
+
+Moonlight's automatic discovery (mDNS) replaced `10.0.0.1` with the Mac's Wi-Fi address two seconds after launch. Turn off discovery and add the host manually. Setting `bind_address` on the Mac also stops Sunshine from listening on Wi-Fi.
+
+### Mouse moves, but clicks do nothing
+
+Sunshine was started from a shell, so macOS applied the Accessibility permission to the shell instead. Quit it and use `open -a /Applications/Sunshine.app`.
+
+### `thunderbolt0` does not exist
+
+This is normal when the cable is unplugged or the other machine is off. Reconnect, then run `nmcli connection up thunderbolt0` if it does not come up by itself.
+
+### The Sunshine web UI does not open
+
+With `bind_address` set, use `https://10.0.0.1:47990`. The address must exist on the Mac when Sunshine starts, so check the bridge and restart Sunshine. The log is `~/.config/sunshine/sunshine.log`.
+
+### Low frame rate on a still screen
+
+This is expected: Sunshine sends fewer frames when nothing moves. Open [testufo.com](https://testufo.com) on the host before judging the frame rate.
+
+### Log messages that were harmless here
+
+- `Encoder did not produce IDR frame when requested`, once at the start
+- `setpriority() failed`, from the Flatpak sandbox
+- gamepad warnings on the Mac
+
+## What to expect
+
+| | Wi-Fi | Thunderbolt bridge |
+| --- | --- | --- |
+| Average network latency | 7 ms | 1 ms |
+| Frames dropped due to network jitter | 1.49% | 0.17% |
+
+These come from one session of about 20 seconds on each link.
+
+After that, the network was no longer the limit. Decode, queue and render on the client added about 3 to 4 ms at 2560x1600. I then tried higher frame rates with a 120 Hz virtual display on the Mac. There the host seemed to be the limit: with constant motion, this M1 delivered about 67 FPS at 2880x1620 and about 90 FPS at two lower resolutions. Lower resolutions felt more responsive, but text was too blurry for me, so I stayed at 2560x1600 and 60 FPS.
+
+I have not measured end-to-end latency. See [the experiments](docs/experiments.md) for all runs and their limits.
+
+## Contributing
+
+Results from other hosts, clients and cables are welcome. Please include the hardware, OS, software versions, resolution, and whether the screen was moving.
+
+## License
+
+© 2026 [dingzy53](https://github.com/dingzy53), [CC BY 4.0](LICENSE)

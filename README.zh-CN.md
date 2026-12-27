@@ -1,0 +1,188 @@
+[English](README.md) | 简体中文
+
+# 用雷雳网桥远程控制另一台电脑
+
+用一根雷雳（Thunderbolt，也常叫“雷电”）线直连两台电脑，再通过 [Sunshine](https://github.com/LizardByte/Sunshine)（被控端）和 [Moonlight](https://github.com/moonlight-stream/moonlight-qt)（控制端）进行远程控制。这根线相当于一条专用网络，远程桌面不再受 Wi-Fi 影响。
+
+**已测试的组合：macOS 作被控端，Linux 作控制端。** 我的 MacBook 屏幕坏了，所以用 Fedora 笔记本来控制它，主要是日常桌面操作，不是玩游戏。其他组合也许可行，但我没有试过。
+
+| | 被控端 | 控制端 |
+| --- | --- | --- |
+| 机器 | MacBook Pro 13"，M1，8 GB | 联想 ThinkBook 14 G4 IAP，i5-1240P，Iris Xe |
+| 系统 | macOS Sonoma 14.8 | Fedora 44，KDE Plasma，Wayland |
+| 软件 | Sunshine 2026.914.233613 | Moonlight 6.2.0（Flatpak） |
+| 网桥地址 | `10.0.0.1` | `10.0.0.2` |
+
+线材：联想 Thunderbolt 4 Cable，0.8 米（部件号 4X91K16968）。
+
+## 1. 配置网桥
+
+下面使用 `10.0.0.0/16` 网段。如果家里或公司的网络已经在用 `10.0.x.x`，请给两台机器换一个私有网段。
+
+### macOS
+
+1. 接好雷雳线。
+2. 打开**系统设置 → 网络 → 雷雳网桥 → 详细信息**。
+3. 在 **TCP/IP** 中，把**配置 IPv4** 设为**手动**，IP 地址填 `10.0.0.1`，子网掩码填 `255.255.0.0`，路由器留空。
+4. 可选：在**硬件**中改为手动配置，把 MTU 自定义为 `9000`。两台机器的 MTU 要一致。
+
+### Linux（NetworkManager）
+
+只有连上另一台机器时，`thunderbolt0` 接口才会出现。先确认它存在：
+
+```bash
+nmcli device status
+```
+
+为它新建一个连接：
+
+```bash
+nmcli connection add type ethernet con-name thunderbolt0 ifname thunderbolt0 \
+  ipv4.method manual ipv4.addresses 10.0.0.2/16 ipv4.never-default yes \
+  802-3-ethernet.mtu 9000
+nmcli connection up thunderbolt0
+```
+
+如果 Mac 的 MTU 保持默认，请去掉 `802-3-ethernet.mtu 9000`。
+
+我的 Fedora 还把这个接口放进了 firewalld 的 `trusted` 区域：
+
+```bash
+sudo firewall-cmd --zone=trusted --add-interface=thunderbolt0 --permanent
+sudo firewall-cmd --reload
+```
+
+这样 Mac 就能访问 Linux 上的**所有**端口。双向 SSH 和传文件会很方便，但我没有测试过 Moonlight 是否需要它，建议先不加。
+
+### 检查连接
+
+```bash
+ip route get 10.0.0.1                # 应显示 "dev thunderbolt0"
+ping -c 5 10.0.0.1                   # 我这里不超过 1 ms
+ping -c 3 -M do -s 8972 10.0.0.1     # 仅在两端 MTU 都设为 9000 时使用
+```
+
+## 2. 在 Mac 上配置 Sunshine
+
+这一步需要你还能看到并操作 Mac 的画面。
+
+1. 从 [Sunshine 发布页](https://github.com/LizardByte/Sunshine/releases/latest)下载 DMG，把 `Sunshine.app` 拖进“应用程序”。
+2. **以应用的方式**启动，不要在终端里直接运行它的可执行文件（[原因](#鼠标能移动但点击无效)）：
+
+   ```bash
+   open -a /Applications/Sunshine.app
+   ```
+
+3. 在**系统设置 → 隐私与安全性**中，为 Sunshine 开启**屏幕录制**权限（用于画面，不同系统版本的名称可能略有不同）和**辅助功能**权限（用于鼠标和键盘）。Sunshine 可能还会请求麦克风权限，用于传输声音。完成后重启 Sunshine。
+4. 打开 `https://localhost:47990`，忽略证书警告，创建用户名和密码。
+5. 在 `~/.config/sunshine/sunshine.conf` 中加入以下内容，然后重启 Sunshine：
+
+   ```ini
+   bind_address = 10.0.0.1
+   address_family = ipv4
+   upnp = disabled
+   ```
+
+`bind_address` 让 Sunshine 只监听网桥地址，不监听 Wi-Fi。它限定的是网络接口，并不是客户端白名单。网页管理界面也会跟着变：之后要访问 `https://10.0.0.1:47990`，`localhost` 不再可用。
+
+如果希望 Mac 接电源时不休眠：
+
+```bash
+sudo pmset -c sleep 0
+sudo pmset -c displaysleep 0
+sudo pmset -c disksleep 0
+sudo pmset -c tcpkeepalive 1
+```
+
+## 3. 在 Linux 上配置 Moonlight
+
+```bash
+flatpak install flathub com.moonlight_stream.Moonlight
+flatpak run com.moonlight_stream.Moonlight
+```
+
+1. 在设置中关闭**自动在本地网络上查找计算机**（[原因](#串流悄悄走了-wi-fi)）。
+2. 手动添加电脑，地址填 `10.0.0.1`。
+3. Moonlight 会显示一个 PIN 码。用浏览器打开 `https://10.0.0.1:47990`，登录后在 **PIN** 页面输入。
+4. 开始桌面串流。
+
+我使用的设置：
+
+| 设置 | 值 |
+| --- | --- |
+| 分辨率 | 2560x1600（Mac 屏幕的原生分辨率） |
+| 帧率 | 60 FPS |
+| 码率 | 150 Mbps |
+| 编码格式 | 自动（实际选用 HEVC） |
+| 垂直同步、帧速调节 | 关闭 |
+| 为远程桌面而不是游戏优化鼠标 | 开启 |
+| 显示模式 | 无边框窗口 |
+
+常用快捷键：`Ctrl+Alt+Shift+S` 显示统计信息，`Ctrl+Alt+Shift+Z` 释放或捕获鼠标键盘，`Ctrl+Alt+Shift+Q` 退出。
+
+如果 Super 键在 Mac 上不能当 Command 键用，可以试试 Moonlight 的**捕获系统快捷键**，或者在 `sunshine.conf` 中加入 `key_rightalt_to_key_win = enabled`，改用**右 Alt** 键。这两个都是软件自带的选项，我没有为这篇指南专门测试过。
+
+## 4. 确认串流真的走了网桥
+
+`ping` 正常并不能说明问题。我当时 ping 只有 1 ms，视频却一直走 Wi-Fi。
+
+串流时运行两次下面的命令，看 RX 字节数是否快速增长：
+
+```bash
+ip -s link show thunderbolt0
+```
+
+Moonlight 的日志里也能看到实际连接的地址，会话结束时还会输出统计信息：
+
+```bash
+flatpak run com.moonlight_stream.Moonlight > moonlight.log 2>&1
+```
+
+## 常见问题
+
+### 串流悄悄走了 Wi-Fi
+
+Moonlight 启动两秒后，自动发现（mDNS）把 `10.0.0.1` 换成了 Mac 的 Wi-Fi 地址。关闭自动发现并手动添加主机即可。在 Mac 上设置 `bind_address` 也能让 Sunshine 不再监听 Wi-Fi。
+
+### 鼠标能移动，但点击无效
+
+原因是 Sunshine 从终端启动，macOS 把辅助功能权限算到了终端头上。退出后改用 `open -a /Applications/Sunshine.app` 启动。
+
+### 找不到 `thunderbolt0`
+
+没插线或对方没开机时，这是正常现象。重新连接后，如果没有自动启用，运行 `nmcli connection up thunderbolt0`。
+
+### 打不开 Sunshine 网页管理界面
+
+设置 `bind_address` 后，要访问 `https://10.0.0.1:47990`。Sunshine 启动时，这个地址必须已经存在于 Mac 上，所以请先检查网桥，再重启 Sunshine。日志位于 `~/.config/sunshine/sunshine.log`。
+
+### 画面静止时帧率很低
+
+这是正常的：画面不动时，Sunshine 会少发帧。判断帧率之前，先在被控端打开 [testufo.com](https://testufo.com)。
+
+### 在我这里无害的日志
+
+- `Encoder did not produce IDR frame when requested`，开始时出现一次
+- `setpriority() failed`，由 Flatpak 沙盒引起
+- Mac 上的手柄警告
+
+## 实际效果
+
+| | Wi-Fi | 雷雳网桥 |
+| --- | --- | --- |
+| 平均网络延迟 | 7 ms | 1 ms |
+| 因网络抖动丢弃的帧 | 1.49% | 0.17% |
+
+两种连接各测了一次，每次约 20 秒。
+
+改走网桥后，网络就不再是瓶颈了。2560x1600 下，控制端的解码、排队和渲染合计约 3 到 4 ms。之后我在 Mac 上用 120 Hz 虚拟显示器尝试更高的帧率，这时瓶颈似乎在被控端：画面持续运动时，这台 M1 在 2880x1620 下约为 67 FPS，在两种较低的分辨率下约为 90 FPS。降低分辨率后操作更跟手，但文字太模糊，所以我最后还是用 2560x1600、60 FPS。
+
+我没有测量端到端延迟。全部测试数据和局限见[实验记录](docs/experiments.zh-CN.md)。
+
+## 参与贡献
+
+欢迎分享其他被控端、控制端和线材的测试结果。请注明硬件、系统、软件版本、分辨率，以及测试时画面是否在运动。
+
+## 许可证
+
+© 2026 [dingzy53](https://github.com/dingzy53)，[CC BY 4.0](LICENSE)
