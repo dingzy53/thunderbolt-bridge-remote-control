@@ -13,7 +13,7 @@
 | 软件 | Sunshine 2026.914.233613 | Moonlight 6.2.0（Flatpak） |
 | 网桥地址 | `10.0.0.1` | `10.0.0.2` |
 
-线材：联想 Thunderbolt 4 Cable，0.8 米（部件号 4X91K16968）。
+按联想的[雷电 4 线缆规格](https://support.lenovo.com/ca/en/accessories/acc500305-lenovo-thunderbolt-4-cable-07m-overview-and-parts)，部件号 4X91K16968 对应的标称长度为 0.7 米。
 
 ## 1. 配置网桥
 

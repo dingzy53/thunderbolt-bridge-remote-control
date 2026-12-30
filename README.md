@@ -13,7 +13,7 @@ Connect two computers with one Thunderbolt cable, then use one from the other wi
 | Software | Sunshine 2026.914.233613 | Moonlight 6.2.0 (Flatpak) |
 | Bridge address | `10.0.0.1` | `10.0.0.2` |
 
-Cable: Lenovo Thunderbolt 4 Cable, 0.8 m (part number 4X91K16968).
+Lenovo lists [Thunderbolt 4 cable 4X91K16968](https://support.lenovo.com/ca/en/accessories/acc500305-lenovo-thunderbolt-4-cable-07m-overview-and-parts) at 0.7 m.
 
 ## 1. Set up the bridge
 
