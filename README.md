@@ -2,7 +2,7 @@ English | [简体中文](README.zh-CN.md)
 
 # Remote control over a Thunderbolt bridge
 
-Connect two computers with one Thunderbolt cable, then use one from the other with [Sunshine](https://github.com/LizardByte/Sunshine) (host) and [Moonlight](https://github.com/moonlight-stream/moonlight-qt) (client). The cable acts as a private network link, so the remote desktop does not depend on your Wi-Fi.
+Connect two computers with one Thunderbolt cable, then use one from the other with [Sunshine](https://github.com/LizardByte/Sunshine) (host) and [Moonlight](https://github.com/moonlight-stream/moonlight-qt) (client). The cable provides a direct network path. Moonlight can still select Wi-Fi, so check the actual stream in section 4.
 
 **Tested with a macOS host and a Linux client.** I use it to control a MacBook with a broken screen from my Fedora laptop, for desktop work rather than gaming. Other combinations may work, but I have not tried them.
 
@@ -138,7 +138,7 @@ If Super does not reach the Mac as Command, try **right Alt** (right Option) fir
 
 A successful `ping` does not prove this. My ping was 1 ms while the video was going over Wi-Fi.
 
-During a stream, run this twice and check that the RX byte count climbs quickly:
+Check Moonlight's destination against the Mac's bridge address. Compare the RX byte count before streaming, during motion and after disconnecting. The [interface counter](https://docs.kernel.org/networking/statistics.html) includes all received traffic, so pause unrelated transfers during this check.
 
 ```bash
 ip -s link show thunderbolt0
@@ -173,7 +173,7 @@ With `bind_address` set, use `https://10.0.0.1:47990`. The address must exist on
 
 ### Low frame rate on a still screen
 
-This is expected: Sunshine sends fewer frames when nothing moves. Open [testufo.com](https://testufo.com) on the host before judging the frame rate.
+In these tests the stream sent fewer frames when nothing moved. Try continuous motion on the host before judging the frame rate, for example by playing a local video.
 
 ### Log messages that were harmless here
 

@@ -2,7 +2,7 @@
 
 # 用雷电网桥远程控制另一台电脑
 
-用一根雷电（Thunderbolt）线直连两台电脑，再通过 [Sunshine](https://github.com/LizardByte/Sunshine)（被控端）和 [Moonlight](https://github.com/moonlight-stream/moonlight-qt)（控制端）进行远程控制。这根线相当于一条专用网络，远程桌面不再受 Wi-Fi 影响。
+用一根雷电（Thunderbolt）线直连两台电脑，再通过 [Sunshine](https://github.com/LizardByte/Sunshine)（被控端）和 [Moonlight](https://github.com/moonlight-stream/moonlight-qt)（控制端）进行远程控制。线缆提供了直连网络路径，Moonlight 仍有可能选用 Wi-Fi。请按第 4 节的方法核对实际串流路径。
 
 **已测试的组合：macOS 作被控端，Linux 作控制端。** 我的 MacBook 屏幕坏了，所以用 Fedora 笔记本来控制它，主要是日常桌面操作，不是玩游戏。其他组合也许可行，但我没有试过。
 
@@ -138,7 +138,7 @@ flatpak run com.moonlight_stream.Moonlight
 
 `ping` 正常并不能说明问题。我当时 ping 只有 1 ms，视频却一直走 Wi-Fi。
 
-串流时运行两次下面的命令，看 RX 字节数是否快速增长：
+先核对 Moonlight 实际连接的地址是否为 Mac 的网桥地址。分别在串流前、画面持续运动时和断开串流后查看 RX 字节数的变化。[接口计数器](https://docs.kernel.org/networking/statistics.html)会统计收到的所有流量，检查时请暂停其他文件传输。
 
 ```bash
 ip -s link show thunderbolt0
@@ -173,7 +173,7 @@ Moonlight 启动两秒后，自动发现（mDNS）把 `10.0.0.1` 换成了 Mac �
 
 ### 画面静止时帧率很低
 
-这是正常的：画面不动时，Sunshine 会少发帧。判断帧率之前，先在被控端打开 [testufo.com](https://testufo.com)。
+这次测试中，画面静止时串流帧率较低。判断帧率之前，请在被控端显示持续运动的画面，例如播放本地视频。
 
 ### 在我这里无害的日志
 
