@@ -39,12 +39,21 @@ nmcli device status
 ```bash
 nmcli connection add type ethernet con-name thunderbolt0 ifname thunderbolt0 \
   ipv4.method manual ipv4.addresses 10.0.0.2/16 ipv4.never-default yes \
-  ipv6.method link-local ipv6.never-default yes \
-  802-3-ethernet.mtu 9000
-nmcli connection up thunderbolt0
+  ipv6.method link-local ipv6.never-default yes
 ```
 
-如果 Mac 的 MTU 保持默认，请去掉 `802-3-ethernet.mtu 9000`。
+仅在 Mac 上也选了 MTU 9000 时，才需要对这个连接执行下面的命令。
+
+```bash
+nmcli connection modify thunderbolt0 802-3-ethernet.mtu 9000
+```
+
+无论是否调整过 MTU，接下来都要启用连接，并核对显示的 MTU 是否和 Mac 一致。
+
+```bash
+nmcli connection up thunderbolt0
+ip link show dev thunderbolt0
+```
 
 我测试时把 Fedora 上的这个接口放在了 firewalld 的 `trusted` 区域。**首次测试请保留现有防火墙策略。** [trusted 区域](https://firewalld.org/documentation/zone/predefined-zones.html)会接受这个接口上的所有入站连接，对端也能访问与串流无关的服务。[重新加载防火墙](https://firewalld.org/documentation/man-pages/firewall-cmd.html)还可能清除其他仅在运行时生效的规则。
 

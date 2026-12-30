@@ -39,12 +39,21 @@ Create a dedicated connection. The IPv4 and IPv6 `never-default` options keep th
 ```bash
 nmcli connection add type ethernet con-name thunderbolt0 ifname thunderbolt0 \
   ipv4.method manual ipv4.addresses 10.0.0.2/16 ipv4.never-default yes \
-  ipv6.method link-local ipv6.never-default yes \
-  802-3-ethernet.mtu 9000
-nmcli connection up thunderbolt0
+  ipv6.method link-local ipv6.never-default yes
 ```
 
-If you left the Mac's MTU at the default, omit `802-3-ethernet.mtu 9000`.
+Only if you also selected MTU 9000 on the Mac, set it on this profile.
+
+```bash
+nmcli connection modify thunderbolt0 802-3-ethernet.mtu 9000
+```
+
+Activate the profile in either case and check the displayed MTU against the Mac.
+
+```bash
+nmcli connection up thunderbolt0
+ip link show dev thunderbolt0
+```
 
 I tested with the Fedora interface in firewalld's `trusted` zone. **Keep your existing firewall policy for the first test.** The [trusted zone](https://firewalld.org/documentation/zone/predefined-zones.html) accepts all incoming connections on the interface. That exposes unrelated services to the peer. A [firewall reload](https://firewalld.org/documentation/man-pages/firewall-cmd.html) can also discard unrelated runtime rules.
 
