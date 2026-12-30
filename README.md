@@ -86,14 +86,13 @@ You need a working way to see and control the Mac for this part.
 
 `bind_address` makes Sunshine listen only on the bridge address, not on Wi-Fi. It chooses the interface; it is not a list of allowed clients. The web UI moves too: from now on it is at `https://10.0.0.1:47990`, not `localhost`.
 
-To stop the Mac from sleeping while on its charger:
+If the Mac falls asleep on its charger, run [`caffeinate`](https://github.com/apple-oss-distributions/PowerManagement/blob/main/caffeinate/caffeinate.8) in a Mac terminal during the session. The `-s` option prevents system sleep on AC power. Stop it with Ctrl+C when finished.
 
 ```bash
-sudo pmset -c sleep 0
-sudo pmset -c displaysleep 0
-sudo pmset -c disksleep 0
-sudo pmset -c tcpkeepalive 1
+caffeinate -s
 ```
+
+Display sleep is separate. If the stream goes blank when the display sleeps, try `caffeinate -s -d` while plugged in. The display can stay on even on battery with `-d`. Check this on your Mac with the lid open. These commands leave your saved power settings alone.
 
 ## 3. Set up Moonlight on Linux
 

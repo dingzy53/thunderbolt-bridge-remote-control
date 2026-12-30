@@ -86,14 +86,13 @@ ping -c 3 -M do -s 8972 10.0.0.1     # 仅在两端 MTU 都设为 9000 时使用
 
 `bind_address` 让 Sunshine 只监听网桥地址，不监听 Wi-Fi。它限定的是网络接口，并不是客户端白名单。网页管理界面也会跟着变：之后要访问 `https://10.0.0.1:47990`，`localhost` 不再可用。
 
-如果希望 Mac 接电源时不休眠：
+如果 Mac 接电源时仍会休眠，串流期间可以在 Mac 的终端中运行 [`caffeinate`](https://github.com/apple-oss-distributions/PowerManagement/blob/main/caffeinate/caffeinate.8)。`-s` 选项在接入电源时阻止系统休眠。用完按 Ctrl+C 结束。
 
 ```bash
-sudo pmset -c sleep 0
-sudo pmset -c displaysleep 0
-sudo pmset -c disksleep 0
-sudo pmset -c tcpkeepalive 1
+caffeinate -s
 ```
+
+显示器休眠是单独控制的。如果显示器休眠后串流黑屏，接电源时可以试试 `caffeinate -s -d`。使用 `-d` 时，即使换成电池供电，显示器也可能保持点亮。请打开笔记本上盖，在自己的 Mac 上确认效果。这些命令不会更改已保存的电源设置。
 
 ## 3. 在 Linux 上配置 Moonlight
 
