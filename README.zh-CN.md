@@ -133,10 +133,13 @@ flatpak run com.moonlight_stream.Moonlight
 ip -s link show thunderbolt0
 ```
 
-Moonlight 的日志里也能看到实际连接的地址，会话结束时还会输出统计信息：
+Moonlight 的日志可以显示实际连接的地址以及会话结束时的统计信息。先退出 Moonlight，再用下面的命令启动新会话。命令会打印新建的私有日志文件路径。分享日志片段前请检查其中的设备名和地址。
 
 ```bash
-flatpak run com.moonlight_stream.Moonlight > moonlight.log 2>&1
+log=$(mktemp "${TMPDIR:-/tmp}/moonlight.log.XXXXXXXX") && {
+  printf 'Moonlight log  %s\n' "$log"
+  flatpak run com.moonlight_stream.Moonlight > "$log" 2>&1
+}
 ```
 
 ## 常见问题

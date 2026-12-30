@@ -133,10 +133,13 @@ During a stream, run this twice and check that the RX byte count climbs quickly:
 ip -s link show thunderbolt0
 ```
 
-Moonlight's log also shows the address it connects to, and prints statistics when the session ends:
+Moonlight's log can show the destination and end-of-session statistics. Quit Moonlight, then start a fresh session with the command below. It prints the path to a new private log. Check it for device names and addresses before sharing any excerpts.
 
 ```bash
-flatpak run com.moonlight_stream.Moonlight > moonlight.log 2>&1
+log=$(mktemp "${TMPDIR:-/tmp}/moonlight.log.XXXXXXXX") && {
+  printf 'Moonlight log  %s\n' "$log"
+  flatpak run com.moonlight_stream.Moonlight > "$log" 2>&1
+}
 ```
 
 ## Troubleshooting
