@@ -130,9 +130,9 @@ flatpak run com.moonlight_stream.Moonlight
 | 为远程桌面而不是游戏优化鼠标 | 开启 |
 | 显示模式 | 无边框窗口 |
 
-常用快捷键：`Ctrl+Alt+Shift+S` 显示统计信息，`Ctrl+Alt+Shift+Z` 释放或捕获鼠标键盘，`Ctrl+Alt+Shift+Q` 退出。
+在 [Moonlight 的快捷键](https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide)中，`Ctrl+Alt+Shift+S` 显示统计信息，`Ctrl+Alt+Shift+Z` 释放或捕获鼠标键盘，`Ctrl+Alt+Shift+Q` 结束串流，被控端的应用仍会继续运行。
 
-如果 Super 键在 Mac 上不能当 Command 键用，可以试试 Moonlight 的**捕获系统快捷键**，或者在 `sunshine.conf` 中加入 `key_rightalt_to_key_win = enabled`，改用**右 Alt** 键。这两个都是软件自带的选项，我没有为这篇指南专门测试过。
+如果 Super 键在 Mac 上不能当 Command 键用，先试试**右 Alt**（右 Option）。[这个版本的 Sunshine 的 macOS 说明](https://docs.lizardbyte.dev/projects/sunshine/v2026.914.233613/md_docs_2getting__started.html)写明，右 Option 映射到 Command。Moonlight 也提供**捕获系统快捷键**选项。实际效果需要结合键盘布局和 Wayland 桌面确认。我没有在这套设备上测试这些按键映射。
 
 ## 4. 确认串流真的走了网桥
 

@@ -130,9 +130,9 @@ The settings I use:
 | Optimize mouse for remote desktop instead of games | On |
 | Display mode | Borderless windowed |
 
-Useful shortcuts: `Ctrl+Alt+Shift+S` shows statistics, `Ctrl+Alt+Shift+Z` releases or captures the mouse and keyboard, and `Ctrl+Alt+Shift+Q` quits.
+[Moonlight shortcuts](https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide) include `Ctrl+Alt+Shift+S` for statistics and `Ctrl+Alt+Shift+Z` to release or capture the mouse and keyboard. `Ctrl+Alt+Shift+Q` ends the stream and leaves the host application running.
 
-If the Super key does not reach the Mac as Command, try Moonlight's **Capture system keyboard shortcuts**, or add `key_rightalt_to_key_win = enabled` to `sunshine.conf` to use **right Alt** instead. Both come from the software's own options; I have not tested them for this guide.
+If Super does not reach the Mac as Command, try **right Alt** (right Option) first. The [macOS notes for this Sunshine build](https://docs.lizardbyte.dev/projects/sunshine/v2026.914.233613/md_docs_2getting__started.html) document a right Option to Command mapping. Moonlight also has **Capture system keyboard shortcuts**. Check the mapping with your keyboard layout and Wayland desktop. I have not tested these shortcuts on this setup.
 
 ## 4. Confirm that the stream uses the bridge
 
