@@ -45,14 +45,15 @@ nmcli connection up thunderbolt0
 
 If you left the Mac's MTU at the default, omit `802-3-ethernet.mtu 9000`.
 
-My Fedora machine also has the interface in firewalld's `trusted` zone:
+I tested with the Fedora interface in firewalld's `trusted` zone. **Keep your existing firewall policy for the first test.** The [trusted zone](https://firewalld.org/documentation/zone/predefined-zones.html) accepts all incoming connections on the interface. That exposes unrelated services to the peer. A [firewall reload](https://firewalld.org/documentation/man-pages/firewall-cmd.html) can also discard unrelated runtime rules.
+
+If firewalld is running, check the active zone without changing it.
 
 ```bash
-sudo firewall-cmd --zone=trusted --add-interface=thunderbolt0 --permanent
-sudo firewall-cmd --reload
+firewall-cmd --get-zone-of-interface=thunderbolt0
 ```
 
-This lets the Mac reach **every** port on the Linux machine. It is convenient for SSH and file transfer in both directions, but I have not tested whether Moonlight needs it. Try without it first.
+I have not tested Moonlight with a more restrictive zone on this hardware. If you also need inbound SSH, allow just that service from the intended peer under your local firewall policy.
 
 ### Check the link
 

@@ -45,14 +45,15 @@ nmcli connection up thunderbolt0
 
 如果 Mac 的 MTU 保持默认，请去掉 `802-3-ethernet.mtu 9000`。
 
-我的 Fedora 还把这个接口放进了 firewalld 的 `trusted` 区域：
+我测试时把 Fedora 上的这个接口放在了 firewalld 的 `trusted` 区域。**首次测试请保留现有防火墙策略。** [trusted 区域](https://firewalld.org/documentation/zone/predefined-zones.html)会接受这个接口上的所有入站连接，对端也能访问与串流无关的服务。[重新加载防火墙](https://firewalld.org/documentation/man-pages/firewall-cmd.html)还可能清除其他仅在运行时生效的规则。
+
+如果使用 firewalld，可以用下面的命令查看当前区域，配置不会改变。
 
 ```bash
-sudo firewall-cmd --zone=trusted --add-interface=thunderbolt0 --permanent
-sudo firewall-cmd --reload
+firewall-cmd --get-zone-of-interface=thunderbolt0
 ```
 
-这样 Mac 就能访问 Linux 上的**所有**端口。双向 SSH 和传文件会很方便，但我没有测试过 Moonlight 是否需要它，建议先不加。
+我没有在这套硬件上测试过限制更严格的区域对 Moonlight 的影响。如果还需要从对端连入 SSH，请按本地防火墙策略，仅对指定的对端放行这项服务。
 
 ### 检查连接
 
