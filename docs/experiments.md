@@ -2,7 +2,7 @@ English | [简体中文](experiments.zh-CN.md)
 
 # Experiments: macOS host, Linux client
 
-Back to [the guide](../README.md). Measured in November 2026 on the hardware listed there, with Sunshine commit `63d35f7`.
+Back to [the guide](../README.md). Measured in November 2026 on the hardware listed there, with [Sunshine v2026.914.233613, commit `63d35f7`](https://github.com/SunshineStream/Sunshine/releases/tag/v2026.914.233613).
 
 ## Wi-Fi and the bridge
 
@@ -33,6 +33,8 @@ All runs used the bridge and HEVC, with 1 ms network latency. "Motion" means tes
 | 7 | Virtual 2880x1620 HiDPI, 120 Hz | 1280x720 @ 120 | Yes | 90.23 | 0.73% | 0.82 ms | 0.13 ms | 1.46 ms |
 | 8 | Virtual 1472x828 non-HiDPI, 120 Hz | 1472x828 @ 120 | Yes | 90.32 | 0.00% | 0.68 ms | 0.07 ms | 1.21 ms |
 | 9 | Virtual 1472x828 non-HiDPI, 120 Hz | 1472x828 @ 144 | Yes | 90.27 | 0.00% | 0.82 ms | 0.09 ms | 1.30 ms |
+
+Run 3 records a 2880x1800 capture from the built-in display. The [M1 panel's native resolution](https://support.apple.com/en-gb/111893) is 2560x1600, which was also the requested stream size. To reproduce the run, check the active macOS scaling and the dimensions reported by Sunshine on the host.
 
 ## Encoder on its own
 
