@@ -22,19 +22,21 @@ These examples use `10.0.0.0/16`. If your home or office network already uses `1
 ### macOS
 
 1. Connect the cable.
-2. Open **System Settings → Network → Thunderbolt Bridge → Details**.
+2. Open **System Settings → Network → Thunderbolt Bridge → Details**. If the service is missing, [add the Thunderbolt Bridge service](https://support.apple.com/guide/mac-help/mchld53dd2f5/mac) first.
 3. Under **TCP/IP**, set **Configure IPv4** to **Manually**, IP address `10.0.0.1`, subnet mask `255.255.0.0`. Leave the router empty.
 4. Optional: under **Hardware**, configure manually and set a custom MTU of `9000`. Use the same MTU on both machines.
 
 ### Linux (NetworkManager)
 
-The `thunderbolt0` interface appears only while the other machine is connected. Check that it is there:
+With the cable connected to the Mac, find the Linux interface. The [Thunderbolt network driver](https://docs.kernel.org/admin-guide/thunderbolt.html#networking-over-thunderbolt-cable) can create a separate interface for each port.
 
 ```bash
 nmcli device status
 ```
 
-Create a dedicated connection. The IPv4 and IPv6 `never-default` options keep this profile from becoming the default route for either protocol. [Link-local IPv6](https://www.networkmanager.dev/docs/api/latest/nm-settings-nmcli.html) keeps the bridge from learning routes and DNS servers from router advertisements.
+The examples use `thunderbolt0` for both the interface and the new profile. If your interface has another name, substitute it throughout the Linux commands. Create the profile once. On later connections, use the activation step below.
+
+The IPv4 and IPv6 `never-default` options keep this profile from becoming the default route for either protocol. [Link-local IPv6](https://www.networkmanager.dev/docs/api/latest/nm-settings-nmcli.html) keeps the bridge from learning routes and DNS servers from router advertisements.
 
 ```bash
 nmcli connection add type ethernet con-name thunderbolt0 ifname thunderbolt0 \

@@ -22,19 +22,21 @@
 ### macOS
 
 1. 接好雷电线。
-2. 打开**系统设置 → 网络 → 雷雳网桥 → 详细信息**（macOS 中文界面把“雷电”写作“雷雳”）。
+2. 打开**系统设置 → 网络 → 雷雳网桥 → 详细信息**（macOS 中文界面把“雷电”写作“雷雳”）。如果看不到这一项，请先[添加“雷雳网桥”服务](https://support.apple.com/zh-cn/guide/mac-help/mchld53dd2f5/mac)。
 3. 在 **TCP/IP** 中，把**配置 IPv4** 设为**手动**，IP 地址填 `10.0.0.1`，子网掩码填 `255.255.0.0`，路由器留空。
 4. 可选：在**硬件**中改为手动配置，把 MTU 自定义为 `9000`。两台机器的 MTU 要一致。
 
 ### Linux（NetworkManager）
 
-只有连上另一台机器时，`thunderbolt0` 接口才会出现。先确认它存在：
+连上 Mac 后，先查找 Linux 上的接口。[雷电网络驱动](https://docs.kernel.org/admin-guide/thunderbolt.html#networking-over-thunderbolt-cable)可以为每个雷电端口创建单独的接口。
 
 ```bash
 nmcli device status
 ```
 
-为网桥新建一个专用连接。IPv4 和 IPv6 各自的 `never-default` 选项可以防止该连接成为相应协议的默认路由。[IPv6 仅限本地链路](https://www.networkmanager.dev/docs/api/latest/nm-settings-nmcli.html)的配置可以避免网桥从路由器通告中学习路由和 DNS 服务器。
+示例用 `thunderbolt0` 同时作为接口名和新连接的名称。如果实际接口名不同，请在下文所有 Linux 命令中替换这个名称。连接只需新建一次，以后重新接线时直接按下文的步骤启用。
+
+IPv4 和 IPv6 各自的 `never-default` 选项可以防止该连接成为相应协议的默认路由。[IPv6 仅限本地链路](https://www.networkmanager.dev/docs/api/latest/nm-settings-nmcli.html)的配置可以避免网桥从路由器通告中学习路由和 DNS 服务器。
 
 ```bash
 nmcli connection add type ethernet con-name thunderbolt0 ifname thunderbolt0 \
