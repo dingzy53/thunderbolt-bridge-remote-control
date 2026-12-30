@@ -34,11 +34,12 @@
 nmcli device status
 ```
 
-为它新建一个连接：
+为网桥新建一个专用连接。IPv4 和 IPv6 各自的 `never-default` 选项可以防止该连接成为相应协议的默认路由。[IPv6 仅限本地链路](https://www.networkmanager.dev/docs/api/latest/nm-settings-nmcli.html)的配置可以避免网桥从路由器通告中学习路由和 DNS 服务器。
 
 ```bash
 nmcli connection add type ethernet con-name thunderbolt0 ifname thunderbolt0 \
   ipv4.method manual ipv4.addresses 10.0.0.2/16 ipv4.never-default yes \
+  ipv6.method link-local ipv6.never-default yes \
   802-3-ethernet.mtu 9000
 nmcli connection up thunderbolt0
 ```

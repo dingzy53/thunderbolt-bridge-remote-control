@@ -34,11 +34,12 @@ The `thunderbolt0` interface appears only while the other machine is connected. 
 nmcli device status
 ```
 
-Create a connection for it:
+Create a dedicated connection. The IPv4 and IPv6 `never-default` options keep this profile from becoming the default route for either protocol. [Link-local IPv6](https://www.networkmanager.dev/docs/api/latest/nm-settings-nmcli.html) keeps the bridge from learning routes and DNS servers from router advertisements.
 
 ```bash
 nmcli connection add type ethernet con-name thunderbolt0 ifname thunderbolt0 \
   ipv4.method manual ipv4.addresses 10.0.0.2/16 ipv4.never-default yes \
+  ipv6.method link-local ipv6.never-default yes \
   802-3-ethernet.mtu 9000
 nmcli connection up thunderbolt0
 ```
