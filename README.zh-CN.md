@@ -108,6 +108,8 @@ caffeinate -s
 
 ## 3. 在 Linux 上配置 Moonlight
 
+运行 `flatpak remotes`，确认已启用名为 `flathub` 的远程仓库。如果没有，请先按 [Fedora 的 Flathub 设置指南](https://flathub.org/setup/Fedora)配置，再安装 [Moonlight](https://flathub.org/apps/com.moonlight_stream.Moonlight)。
+
 ```bash
 flatpak install flathub com.moonlight_stream.Moonlight
 flatpak run com.moonlight_stream.Moonlight

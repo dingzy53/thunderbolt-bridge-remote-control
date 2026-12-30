@@ -108,6 +108,8 @@ Display sleep is separate. If the stream goes blank when the display sleeps, try
 
 ## 3. Set up Moonlight on Linux
 
+Run `flatpak remotes` and check for an enabled remote named `flathub`. If it is missing, follow the [Fedora Flathub setup guide](https://flathub.org/setup/Fedora) before installing [Moonlight](https://flathub.org/apps/com.moonlight_stream.Moonlight).
+
 ```bash
 flatpak install flathub com.moonlight_stream.Moonlight
 flatpak run com.moonlight_stream.Moonlight
