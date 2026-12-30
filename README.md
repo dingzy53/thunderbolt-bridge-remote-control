@@ -79,14 +79,14 @@ ping -c 3 -M do -s 8972 10.0.0.1     # only if you set MTU 9000 on both sides
 
 You need a working way to see and control the Mac for this part. **Do the initial setup on a trusted network.** Until you set `bind_address`, [Sunshine's defaults](https://docs.lizardbyte.dev/projects/sunshine/v2026.914.233613/md_docs_2configuration.html) bind to all interfaces and allow web UI access from the LAN.
 
-1. Install the DMG from the [Sunshine releases](https://github.com/LizardByte/Sunshine/releases/latest) and drag `Sunshine.app` into Applications.
+1. For the M1 in this guide, select `Sunshine-macOS-arm64.dmg` from the [tested release](https://github.com/SunshineStream/Sunshine/releases/tag/v2026.914.233613). Open the DMG and drag `Sunshine.app` into Applications. [This build's instructions](https://docs.lizardbyte.dev/projects/sunshine/v2026.914.233613/md_docs_2getting__started.html) describe experimental macOS support. Check your macOS version and processor against the requirements if you choose another release.
 2. Start it **as an app**, not by running its binary in a shell ([why](#mouse-moves-but-clicks-do-nothing)):
 
    ```bash
    open -a /Applications/Sunshine.app
    ```
 
-3. In **System Settings → Privacy & Security**, allow Sunshine under **Screen Recording** (picture) and **Accessibility** (mouse and keyboard). Sunshine may also ask for the microphone, which it uses for audio. Restart it afterwards.
+3. In **System Settings → Privacy & Security**, allow Sunshine under **Screen Recording** (picture) and **Accessibility** (mouse and keyboard). This build may request microphone permission. For native system audio on Sonoma, leave **Audio Sink** blank. Restart Sunshine after adjusting permissions.
 4. On the Mac itself, open `https://localhost:47990`. The default certificate is self-signed. Check the address before continuing and create a unique login for Sunshine.
 5. Quit Sunshine, edit `~/.config/sunshine/sunshine.conf` and restart it. Update existing keys in place. Use your Mac's bridge address below.
 

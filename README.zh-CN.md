@@ -79,14 +79,14 @@ ping -c 3 -M do -s 8972 10.0.0.1     # 仅在两端 MTU 都设为 9000 时使用
 
 这一步需要你还能看到并操作 Mac 的画面。**请在可信网络中完成初始设置。** 设置 `bind_address` 前，[Sunshine 的默认配置](https://docs.lizardbyte.dev/projects/sunshine/v2026.914.233613/md_docs_2configuration.html)会监听所有接口，并允许局域网设备访问管理页面。
 
-1. 从 [Sunshine 发布页](https://github.com/LizardByte/Sunshine/releases/latest)下载 DMG，把 `Sunshine.app` 拖进“应用程序”。
+1. 本文的 M1 机型使用[测试版本发布页](https://github.com/SunshineStream/Sunshine/releases/tag/v2026.914.233613)中的 `Sunshine-macOS-arm64.dmg`。打开 DMG，把 `Sunshine.app` 拖进“应用程序”。[这个版本的安装说明](https://docs.lizardbyte.dev/projects/sunshine/v2026.914.233613/md_docs_2getting__started.html)将 macOS 支持标为实验性功能。选择其他版本时，请核对 macOS 版本和处理器要求。
 2. **以应用的方式**启动，不要在终端里直接运行它的可执行文件（[原因](#鼠标能移动但点击无效)）：
 
    ```bash
    open -a /Applications/Sunshine.app
    ```
 
-3. 在**系统设置 → 隐私与安全性**中，为 Sunshine 开启**屏幕录制**权限（用于画面，不同系统版本的名称可能略有不同）和**辅助功能**权限（用于鼠标和键盘）。Sunshine 可能还会请求麦克风权限，用于传输声音。完成后重启 Sunshine。
+3. 在**系统设置 → 隐私与安全性**中，为 Sunshine 开启**屏幕录制**权限（用于画面，不同系统版本的名称可能略有不同）和**辅助功能**权限（用于鼠标和键盘）。这个版本可能还会请求麦克风权限。在 Sonoma 上使用原生系统音频采集时，将 **Audio Sink** 留空。调整权限后重启 Sunshine。
 4. 在 Mac 本机打开 `https://localhost:47990`。默认证书是自签名证书，请核对地址后再继续，为 Sunshine 单独设置用户名和密码。
 5. 退出 Sunshine，编辑 `~/.config/sunshine/sunshine.conf`，然后重启 Sunshine。已有的配置项请直接修改。下面的地址请换成 Mac 的网桥地址。
 
