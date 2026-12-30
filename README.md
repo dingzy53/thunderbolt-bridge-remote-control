@@ -181,7 +181,9 @@ In these tests the stream sent fewer frames when nothing moved. Try continuous m
 - `setpriority() failed`, from the Flatpak sandbox
 - gamepad warnings on the Mac
 
-## What to expect
+## What to verify on your hardware
+
+The examples need a working Thunderbolt network link, Mac and client. Check the interface name, route and MTU on your machines, then verify pairing, screen and audio capture, keyboard and mouse input, and reconnection after sleep. Only a live stream can confirm the path, codec, frame rate and latency for your setup.
 
 | | Wi-Fi | Thunderbolt bridge |
 | --- | --- | --- |
@@ -190,7 +192,7 @@ In these tests the stream sent fewer frames when nothing moved. Try continuous m
 
 These come from one session of about 20 seconds on each link.
 
-After that, the network was no longer the limit. Decode, queue and render on the client added about 3 to 4 ms at 2560x1600. I then tried higher frame rates with a 120 Hz virtual display on the Mac. There the host seemed to be the limit: with constant motion, this M1 delivered about 67 FPS at 2880x1620 and about 90 FPS at two lower resolutions. Lower resolutions felt more responsive, but text was too blurry for me, so I stayed at 2560x1600 and 60 FPS.
+In the bridge sample, decoding, queuing and rendering on the client totalled 3.73 ms at 2560x1600. I then tried higher frame rates with a 120 Hz virtual display on the Mac. With constant motion, this M1 delivered about 67 FPS at 2880x1620 and about 90 FPS at two lower resolutions. The tests did not isolate the bottleneck. Lower resolutions felt more responsive, but text was too blurry for me, so I stayed at 2560x1600 and 60 FPS.
 
 I have not measured end-to-end latency. See [the experiments](docs/experiments.md) for all runs and their limits.
 

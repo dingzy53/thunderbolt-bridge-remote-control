@@ -50,8 +50,8 @@ ffmpeg with VideoToolbox on the Mac, a synthetic moving pattern, 600 frames, and
 - **At 2880x1620, a 120 Hz virtual display felt no different from 60 Hz.** testufo confirmed 120 Hz on the Mac, but the stream delivered only about 67 FPS with motion.
 - **At lower resolutions the stream levelled off at about 90 FPS**, both when a larger display was scaled to 720p and when a 1472x828 display was captured directly. Requesting 144 FPS did not raise it. All these runs used a 120 Hz virtual display.
 - **Encoding alone probably does not explain the limit.** HEVC reached about 128 FPS by itself at 2880x1620. That points to screen capture, or to capture and encoding competing for resources, but I did not measure capture separately.
-- **Sunshine's capture method is one suspect.** This build uses Apple's deprecated `AVCaptureScreenInput`, not ScreenCaptureKit. Late frames may be dropped without a log message.
-- **Encoder settings did not help.** `vt_realtime` made no difference in the benchmark, and this build reads `vt_coder` without passing it to the encoder.
+- **Capture is one possible limit.** The notes for this build identify [`AVCaptureScreenInput`](https://developer.apple.com/documentation/AVFoundation/AVCaptureScreenInput). Apple recommends ScreenCaptureKit. These runs did not measure late frames in the capture process.
+- **Encoder settings.** `vt_realtime` made no difference in the benchmark. The observation that this build parsed `vt_coder` without passing it to the encoder needs a separate check of the active encoder options.
 
 I went back to the built-in display at 2560x1600 and 60 FPS. Text clarity mattered more than the extra responsiveness.
 
@@ -65,7 +65,7 @@ I went back to the built-in display at 2560x1600 and 60 FPS. Text clarity matter
 ## Other notes
 
 - Forcing H.264 at 2880x1620 gave a broken picture.
-- Reconnecting a BetterDisplay virtual screen changes its display ID, which breaks Sunshine's `output_name`.
+- On this Mac, reconnecting a BetterDisplay virtual screen changed its display ID. Check the ID against Sunshine's `output_name` after reconnecting on your system.
 
 ## Not tried yet
 

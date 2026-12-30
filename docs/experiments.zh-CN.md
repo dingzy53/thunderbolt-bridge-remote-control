@@ -50,8 +50,8 @@
 - **在 2880x1620 下，120 Hz 虚拟显示器的手感和 60 Hz 没有区别。** testufo 确认 Mac 端确实是 120 Hz，但画面运动时串流只有约 67 FPS。
 - **降低分辨率后，帧率停在约 90 FPS。** 无论是把较大的画面缩放到 720p，还是直接捕获 1472x828 的显示器，结果都一样；请求 144 FPS 也没有提高。这几次用的都是 120 Hz 虚拟显示器。
 - **只看编码，应该解释不了这个上限。** 在 2880x1620 下，单独进行 HEVC 编码能达到约 128 FPS。问题可能出在屏幕捕获，或者捕获与编码争用资源，但我没有单独测过捕获。
-- **Sunshine 的捕获方式是一个可疑点。** 这个版本使用 Apple 已弃用的 `AVCaptureScreenInput`，而不是 ScreenCaptureKit。来不及处理的帧可能会被直接丢弃，日志里也看不到。
-- **调整编码器设置没有帮助。** `vt_realtime` 在编码测试中没有带来差别；这个版本虽然会读取 `vt_coder`，却没有把它传给编码器。
+- **屏幕捕获可能影响帧率。** 这个版本的实验记录提到了 [`AVCaptureScreenInput`](https://developer.apple.com/documentation/AVFoundation/AVCaptureScreenInput)。Apple 推荐使用 ScreenCaptureKit。这几次实验没有测量捕获过程中的迟到帧。
+- **编码器设置。** `vt_realtime` 在编码测试中没有带来差别。关于这个版本读取了 `vt_coder` 却没有将该参数传给编码器的说法，还需单独检查编码器实际使用的选项。
 
 最后我换回了内置显示器，使用 2560x1600、60 FPS。对我来说，文字清晰比更跟手重要。
 
@@ -65,7 +65,7 @@
 ## 其他发现
 
 - 在 2880x1620 下强制使用 H.264，画面会损坏。
-- BetterDisplay 虚拟屏幕每次重新连接后，显示器 ID 都会改变，导致 Sunshine 的 `output_name` 失效。
+- 在这台 Mac 上，重新连接 BetterDisplay 虚拟屏幕后，显示器 ID 变了。请在自己的设备上重新连接后，核对显示器 ID 和 Sunshine 的 `output_name` 是否一致。
 
 ## 还没试过
 
