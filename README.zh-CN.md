@@ -77,7 +77,7 @@ ping -c 3 -M do -s 8972 10.0.0.1     # 仅在两端 MTU 都设为 9000 时使用
 
 ## 2. 在 Mac 上配置 Sunshine
 
-这一步需要你还能看到并操作 Mac 的画面。
+这一步需要你还能看到并操作 Mac 的画面。**请在可信网络中完成初始设置。** 设置 `bind_address` 前，[Sunshine 的默认配置](https://docs.lizardbyte.dev/projects/sunshine/v2026.914.233613/md_docs_2configuration.html)会监听所有接口，并允许局域网设备访问管理页面。
 
 1. 从 [Sunshine 发布页](https://github.com/LizardByte/Sunshine/releases/latest)下载 DMG，把 `Sunshine.app` 拖进“应用程序”。
 2. **以应用的方式**启动，不要在终端里直接运行它的可执行文件（[原因](#鼠标能移动但点击无效)）：
@@ -87,8 +87,8 @@ ping -c 3 -M do -s 8972 10.0.0.1     # 仅在两端 MTU 都设为 9000 时使用
    ```
 
 3. 在**系统设置 → 隐私与安全性**中，为 Sunshine 开启**屏幕录制**权限（用于画面，不同系统版本的名称可能略有不同）和**辅助功能**权限（用于鼠标和键盘）。Sunshine 可能还会请求麦克风权限，用于传输声音。完成后重启 Sunshine。
-4. 打开 `https://localhost:47990`，忽略证书警告，创建用户名和密码。
-5. 在 `~/.config/sunshine/sunshine.conf` 中加入以下内容，然后重启 Sunshine：
+4. 在 Mac 本机打开 `https://localhost:47990`。默认证书是自签名证书，请核对地址后再继续，为 Sunshine 单独设置用户名和密码。
+5. 退出 Sunshine，编辑 `~/.config/sunshine/sunshine.conf`，然后重启 Sunshine。已有的配置项请直接修改。下面的地址请换成 Mac 的网桥地址。
 
    ```ini
    bind_address = 10.0.0.1
@@ -96,7 +96,7 @@ ping -c 3 -M do -s 8972 10.0.0.1     # 仅在两端 MTU 都设为 9000 时使用
    upnp = disabled
    ```
 
-`bind_address` 让 Sunshine 只监听网桥地址，不监听 Wi-Fi。它限定的是网络接口，并不是客户端白名单。网页管理界面也会跟着变：之后要访问 `https://10.0.0.1:47990`，`localhost` 不再可用。
+`bind_address` 指定本机的监听地址。路由可达该地址的其他设备仍可能连接服务。网页管理界面会移到 `https://10.0.0.1:47990`，重启后请确认可以打开。局域网串流的加密选项需要单独设置，这个版本默认关闭。
 
 如果 Mac 接电源时仍会休眠，串流期间可以在 Mac 的终端中运行 [`caffeinate`](https://github.com/apple-oss-distributions/PowerManagement/blob/main/caffeinate/caffeinate.8)。`-s` 选项在接入电源时阻止系统休眠。用完按 Ctrl+C 结束。
 
@@ -115,7 +115,7 @@ flatpak run com.moonlight_stream.Moonlight
 
 1. 在设置中关闭**自动在本地网络上查找计算机**（[原因](#串流悄悄走了-wi-fi)）。
 2. 手动添加电脑，地址填 `10.0.0.1`。
-3. Moonlight 会显示一个 PIN 码。用浏览器打开 `https://10.0.0.1:47990`，登录后在 **PIN** 页面输入。
+3. Moonlight 显示 PIN 码后，在 Mac 上打开 `https://10.0.0.1:47990`。登录后进入 **PIN** 页面，输入自己客户端显示的 PIN 码并填写设备名称，确认配对成功。
 4. 开始桌面串流。
 
 我使用的设置：

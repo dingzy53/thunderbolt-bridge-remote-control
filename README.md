@@ -77,7 +77,7 @@ ping -c 3 -M do -s 8972 10.0.0.1     # only if you set MTU 9000 on both sides
 
 ## 2. Set up Sunshine on the Mac
 
-You need a working way to see and control the Mac for this part.
+You need a working way to see and control the Mac for this part. **Do the initial setup on a trusted network.** Until you set `bind_address`, [Sunshine's defaults](https://docs.lizardbyte.dev/projects/sunshine/v2026.914.233613/md_docs_2configuration.html) bind to all interfaces and allow web UI access from the LAN.
 
 1. Install the DMG from the [Sunshine releases](https://github.com/LizardByte/Sunshine/releases/latest) and drag `Sunshine.app` into Applications.
 2. Start it **as an app**, not by running its binary in a shell ([why](#mouse-moves-but-clicks-do-nothing)):
@@ -87,8 +87,8 @@ You need a working way to see and control the Mac for this part.
    ```
 
 3. In **System Settings → Privacy & Security**, allow Sunshine under **Screen Recording** (picture) and **Accessibility** (mouse and keyboard). Sunshine may also ask for the microphone, which it uses for audio. Restart it afterwards.
-4. Open `https://localhost:47990`, accept the certificate warning and create a username and password.
-5. Add this to `~/.config/sunshine/sunshine.conf`, then restart Sunshine:
+4. On the Mac itself, open `https://localhost:47990`. The default certificate is self-signed. Check the address before continuing and create a unique login for Sunshine.
+5. Quit Sunshine, edit `~/.config/sunshine/sunshine.conf` and restart it. Update existing keys in place. Use your Mac's bridge address below.
 
    ```ini
    bind_address = 10.0.0.1
@@ -96,7 +96,7 @@ You need a working way to see and control the Mac for this part.
    upnp = disabled
    ```
 
-`bind_address` makes Sunshine listen only on the bridge address, not on Wi-Fi. It chooses the interface; it is not a list of allowed clients. The web UI moves too: from now on it is at `https://10.0.0.1:47990`, not `localhost`.
+`bind_address` selects a local listening address. Anyone who can route to that address may still reach the service. The web UI moves to `https://10.0.0.1:47990`. Confirm you can open it there after restarting. The streaming encryption setting for LAN connections is separate and defaults to off in this version.
 
 If the Mac falls asleep on its charger, run [`caffeinate`](https://github.com/apple-oss-distributions/PowerManagement/blob/main/caffeinate/caffeinate.8) in a Mac terminal during the session. The `-s` option prevents system sleep on AC power. Stop it with Ctrl+C when finished.
 
@@ -115,7 +115,7 @@ flatpak run com.moonlight_stream.Moonlight
 
 1. In the settings, turn off **Automatically find PCs on the local network** ([why](#the-stream-silently-uses-wi-fi)).
 2. Add the PC manually as `10.0.0.1`.
-3. Moonlight shows a PIN. Open `https://10.0.0.1:47990` in a browser, sign in, and enter it on the **PIN** page.
+3. When Moonlight shows a PIN, open `https://10.0.0.1:47990` on the Mac. Sign in, open **PIN**, enter the code from your client and give the device a name. Confirm that pairing succeeds.
 4. Start the desktop stream.
 
 The settings I use:
