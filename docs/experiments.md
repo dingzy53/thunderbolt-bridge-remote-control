@@ -2,7 +2,7 @@ English | [简体中文](experiments.zh-CN.md)
 
 # Experiments: macOS host, Linux client
 
-Back to [the guide](../README.md). Measured in November 2026 on the hardware listed there, with Sunshine commit `63d35f7`.
+Back to [the guide](../README.md). Measured in November 2026 on the hardware listed there, with [Sunshine v2026.914.233613, commit `63d35f7`](https://github.com/SunshineStream/Sunshine/releases/tag/v2026.914.233613).
 
 ## Wi-Fi and the bridge
 
@@ -34,6 +34,8 @@ All runs used the bridge and HEVC, with 1 ms network latency. "Motion" means tes
 | 8 | Virtual 1472x828 non-HiDPI, 120 Hz | 1472x828 @ 120 | Yes | 90.32 | 0.00% | 0.68 ms | 0.07 ms | 1.21 ms |
 | 9 | Virtual 1472x828 non-HiDPI, 120 Hz | 1472x828 @ 144 | Yes | 90.27 | 0.00% | 0.82 ms | 0.09 ms | 1.30 ms |
 
+Run 3 records a 2880x1800 capture from the built-in display. The [M1 panel's native resolution](https://support.apple.com/en-gb/111893) is 2560x1600, which was also the requested stream size. To reproduce the run, check the active macOS scaling and the dimensions reported by Sunshine on the host.
+
 ## Encoder on its own
 
 ffmpeg with VideoToolbox on the Mac, a synthetic moving pattern, 600 frames, and Sunshine's encoder options.
@@ -48,8 +50,8 @@ ffmpeg with VideoToolbox on the Mac, a synthetic moving pattern, 600 frames, and
 - **At 2880x1620, a 120 Hz virtual display felt no different from 60 Hz.** testufo confirmed 120 Hz on the Mac, but the stream delivered only about 67 FPS with motion.
 - **At lower resolutions the stream levelled off at about 90 FPS**, both when a larger display was scaled to 720p and when a 1472x828 display was captured directly. Requesting 144 FPS did not raise it. All these runs used a 120 Hz virtual display.
 - **Encoding alone probably does not explain the limit.** HEVC reached about 128 FPS by itself at 2880x1620. That points to screen capture, or to capture and encoding competing for resources, but I did not measure capture separately.
-- **Sunshine's capture method is one suspect.** This build uses Apple's deprecated `AVCaptureScreenInput`, not ScreenCaptureKit. Late frames may be dropped without a log message.
-- **Encoder settings did not help.** `vt_realtime` made no difference in the benchmark, and this build reads `vt_coder` without passing it to the encoder.
+- **Capture is one possible limit.** The notes for this build identify [`AVCaptureScreenInput`](https://developer.apple.com/documentation/AVFoundation/AVCaptureScreenInput). Apple recommends ScreenCaptureKit. These runs did not measure late frames in the capture process.
+- **Encoder settings.** `vt_realtime` made no difference in the benchmark. The observation that this build parsed `vt_coder` without passing it to the encoder needs a separate check of the active encoder options.
 
 I went back to the built-in display at 2560x1600 and 60 FPS. Text clarity mattered more than the extra responsiveness.
 
@@ -63,7 +65,7 @@ I went back to the built-in display at 2560x1600 and 60 FPS. Text clarity matter
 ## Other notes
 
 - Forcing H.264 at 2880x1620 gave a broken picture.
-- Reconnecting a BetterDisplay virtual screen changes its display ID, which breaks Sunshine's `output_name`.
+- On this Mac, reconnecting a BetterDisplay virtual screen changed its display ID. Check the ID against Sunshine's `output_name` after reconnecting on your system.
 
 ## Not tried yet
 
